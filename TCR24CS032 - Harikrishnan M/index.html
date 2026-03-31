@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinanceTimeSeriesForecast | GEC Thrissur</title>
+    <style>
+        :root {
+            --bg: #0d1117; --card-bg: #161b22; --text: #c9d1d9;
+            --accent: #58a6ff; --border: #30363d; --tab-hover: #1f242c;
+        }
+        body { font-family: -apple-system, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; }
+        .container { max-width: 1100px; margin: 0 auto; }
+        header { border-bottom: 1px solid var(--border); padding-bottom: 15px; margin-bottom: 25px; }
+        h1 { color: var(--accent); margin: 0; font-size: 1.8em; }
+        .meta { font-size: 0.9em; color: #8b949e; margin-top: 5px; }
+
+        /* TAB LOGIC */
+        .tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 20px; gap: 5px; }
+        .tab-button {
+            padding: 10px 20px; background: none; border: 1px solid transparent;
+            color: #8b949e; cursor: pointer; border-radius: 6px 6px 0 0; font-weight: 600;
+        }
+        .tab-button:hover { background: var(--tab-hover); }
+        .tab-button.active {
+            color: var(--accent); border: 1px solid var(--border);
+            border-bottom: 2px solid var(--accent); background: var(--card-bg);
+        }
+        .tab-content { display: none; background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 25px; animation: fadeIn 0.3s; }
+        .tab-content.active { display: block; }
+
+        /* TABLE STYLES */
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; background: #000; border-radius: 8px; overflow: hidden; }
+        th, td { border: 1px solid var(--border); padding: 15px; text-align: center; }
+        th { background: #1f242c; color: var(--accent); }
+        .plot-img { width: 100%; max-width: 300px; border-radius: 4px; border: 1px solid #444; transition: transform 0.2s; }
+        .plot-img:hover { transform: scale(1.05); }
+
+        pre { background: #000; padding: 15px; border-radius: 6px; overflow-x: auto; color: #7ee787; border: 1px solid var(--border); }
+        .badge { background: #238636; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.75em; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>📈 FinanceTimeSeriesForecast Dashboard</h1>
+        <div class="meta">
+            <strong>Harikrishnan M</strong> | GEC Thrissur | <span class="badge">B.Tech CSE Sem 4</span>
+        </div>
+    </header>
+
+    <div class="tabs">
+        <button class="tab-button active" onclick="openTab(event, 'overview')">Overview</button>
+        <button class="tab-button" onclick="openTab(event, 'visuals')">Visual Analysis Table</button>
+        <button class="tab-button" onclick="openTab(event, 'pipeline')">Reproduction Pipeline</button>
+        <button class="tab-button" onclick="openTab(event, 'architecture')">CNN Architecture</button>
+    </div>
+
+    <div id="overview" class="tab-content active">
+        <h3>🚀 Market Vibrations</h3>
+        <p>This research project treats financial time series data (TCS Stock) as <strong>non-stationary signals</strong>. By applying <strong>Short-Time Fourier Transforms (STFT)</strong>, we extract time-frequency features (spectrograms) which are then processed by a <strong>2D Convolutional Neural Network (CNN)</strong>.</p>
+        <p>This captures cyclic market behaviors and localized volatility spikes that traditional 1D LSTM models often overlook.</p>
+    </div>
+
+    <div id="visuals" class="tab-content">
+        <h3>📊 Comparative Signal Analysis</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Domain</th>
+                    <th>Transformation Type</th>
+                    <th>Resulting Visualization</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Time</strong></td>
+                    <td>x[n] Normalized Price</td>
+                    <td><img src="results/timeseries.png" class="plot-img" alt="Time Series Plot"></td>
+                </tr>
+                <tr>
+                    <td><strong>Frequency</strong></td>
+                    <td>Global Fourier Transform (FFT)</td>
+                    <td><img src="results/spectrum.png" class="plot-img" alt="FFT Plot"></td>
+                </tr>
+                <tr>
+                    <td><strong>Time-Frequency</strong></td>
+                    <td>STFT Spectrogram S(t, f)</td>
+                    <td><img src="results/spectrogram.png" class="plot-img" alt="Spectrogram Plot"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div id="pipeline" class="tab-content">
+        <h3>🛠️ Terminal Setup & Execution</h3>
+        <pre>
+# 1. Environment Setup
+git clone https://github.com/ha7-piixel/FinanceTimeSeriesForecast.git
+pip install -r Requirements.txt
+
+# 2. Execute Data & Training Pipeline
+python3 src/generate_plots.py
+python3 src/train.py
+
+# 3. Final Report Compilation
+cd results && pdflatex report.tex
+        </pre>
+    </div>
+
+    <div id="architecture" class="tab-content">
+        <h3>🧠 CNN Layer Definition</h3>
+        <ul style="list-style: none; padding: 0;">
+            <li>🔹 <strong>Input:</strong> 2D Spectrogram Map (1, 33, 94)</li>
+            <li>🔹 <strong>Conv2D:</strong> 16 Kernels (Local Spatial Extraction)</li>
+            <li>🔹 <strong>MaxPool:</strong> Dimensionality Reduction</li>
+            <li>🔹 <strong>Dropout:</strong> Overfitting Prevention (0.25)</li>
+            <li>🔹 <strong>Dense:</strong> 64-unit Linear Fusion Layer</li>
+        </ul>
+    </div>
+
+    <footer style="text-align: center; color: #8b949e; font-size: 0.8em; margin-top: 40px; border-top: 1px solid var(--border); padding-top: 20px;">
+        Harikrishnan M &copy; 2026 | Government Engineering College, Thrissur
+    </footer>
+</div>
+
+<script>
+    function openTab(evt, tabName) {
+        var i, tabcontent, tablinks;
+        tabcontent = document.getElementsByClassName("tab-content");
+        for (i = 0; i < tabcontent.length; i++) { tabcontent[i].classList.remove("active"); }
+        tablinks = document.getElementsByClassName("tab-button");
+        for (i = 0; i < tablinks.length; i++) { tablinks[i].classList.remove("active"); }
+        document.getElementById(tabName).classList.add("active");
+        evt.currentTarget.classList.add("active");
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pattern Recognition - Financial Time Series Forecasting</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f5f5f5;
+            color: #2c2c2c;
+        }
+
+        header {
+            background: #1c1c1c;
+            padding: 50px 40px;
+            border-bottom: 3px solid #4a90a4;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            color: #ffffff;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        header p {
+            color: #aaaaaa;
+            margin-top: 8px;
+            font-size: 0.95rem;
+        }
+
+        .badge-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background: #2e2e2e;
+            border: 1px solid #444;
+            color: #cccccc;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 0.78rem;
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: 0 auto;
+            padding: 0 30px;
+        }
+
+        section {
+            padding: 50px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        h2 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #1c1c1c;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 24px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #4a90a4;
+            display: inline-block;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: #ffffff;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 22px;
+        }
+
+        .card h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #1c1c1c;
+            margin-bottom: 10px;
+        }
+
+        .card p {
+            color: #555;
+            font-size: 0.88rem;
+            line-height: 1.7;
+        }
+
+        .pipeline {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pipe-step {
+            background: #ffffff;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 12px 18px;
+            text-align: center;
+            min-width: 110px;
+        }
+
+        .pipe-step p {
+            font-size: 0.82rem;
+            color: #444;
+        }
+
+        .arrow {
+            color: #4a90a4;
+            font-size: 1.2rem;
+            font-weight: 300;
+        }
+
+        .results-box {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 16px;
+        }
+
+        .metric {
+            background: #ffffff;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 24px 16px;
+            text-align: center;
+        }
+
+        .metric h3 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #4a90a4;
+        }
+
+        .metric p {
+            color: #666;
+            font-size: 0.8rem;
+            margin-top: 6px;
+        }
+
+        .plots-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .plot-card {
+            background: #ffffff;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .plot-card img {
+            width: 100%;
+            height: 190px;
+            object-fit: cover;
+            display: block;
+            background: #eee;
+        }
+
+        .plot-info {
+            padding: 14px;
+        }
+
+        .plot-info h4 {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: #1c1c1c;
+        }
+
+        .plot-info p {
+            font-size: 0.8rem;
+            color: #777;
+            margin-top: 4px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #999;
+            font-size: 0.82rem;
+            background: #1c1c1c;
+            margin-top: 0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="container">
+            <h1>Pattern Recognition for Financial Time Series Forecasting</h1>
+            <p>Time-frequency signal processing and deep learning for stock price prediction</p>
+            <div class="badge-row">
+                <span class="badge">Python</span>
+                <span class="badge">TensorFlow</span>
+                <span class="badge">STFT</span>
+                <span class="badge">CNN</span>
+                <span class="badge">Yahoo Finance</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <section>
+            <h2>Objective</h2>
+            <div class="cards">
+                <div class="card">
+                    <h3>Problem</h3>
+                    <p>Financial time series like stock prices are non-stationary signals. Traditional models fail to
+                        capture time and frequency patterns simultaneously.</p>
+                </div>
+                <div class="card">
+                    <h3>Approach</h3>
+                    <p>Stock prices are treated as signals. Short-Time Fourier Transform (STFT) converts them into
+                        spectrograms, which a CNN model uses to predict future prices.</p>
+                </div>
+                <div class="card">
+                    <h3>Companies Analyzed</h3>
+                    <p>TCS (TCS.NS)<br />Infosys (INFY.NS)<br />Reliance (RELIANCE.NS)<br /><br />5 years of daily
+                        closing price data — 2019 to 2024.</p>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2>System Pipeline</h2>
+            <div class="pipeline">
+                <div class="pipe-step">
+                    <p>Raw Stock Data</p>
+                </div>
+                <div class="arrow">&#8594;</div>
+                <div class="pipe-step">
+                    <p>Normalize</p>
+                </div>
+                <div class="arrow">&#8594;</div>
+                <div class="pipe-step">
+                    <p>STFT</p>
+                </div>
+                <div class="arrow">&#8594;</div>
+                <div class="pipe-step">
+                    <p>Spectrogram</p>
+                </div>
+                <div class="arrow">&#8594;</div>
+                <div class="pipe-step">
+                    <p>CNN Model</p>
+                </div>
+                <div class="arrow">&#8594;</div>
+                <div class="pipe-step">
+                    <p>Prediction</p>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2>Results</h2>
+            <div class="results-box">
+                <div class="metric">
+                    <h3>0.0118</h3>
+                    <p>Test MSE</p>
+                </div>
+                <div class="metric">
+                    <h3>20</h3>
+                    <p>Training Epochs</p>
+                </div>
+                <div class="metric">
+                    <h3>0.014</h3>
+                    <p>Final Training Loss</p>
+                </div>
+                <div class="metric">
+                    <h3>3</h3>
+                    <p>Companies Analyzed</p>
+                </div>
+                <div class="metric">
+                    <h3>1235</h3>
+                    <p>Days of Data</p>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2>Output Figures</h2>
+            <div class="plots-grid">
+                <div class="plot-card">
+                    <img src="outputs/timeseries_TCS.NS.png" alt="TCS Time Series" />
+                    <div class="plot-info">
+                        <h4>TCS - Time Series</h4>
+                        <p>Normalized stock price over time</p>
+                    </div>
+                </div>
+                <div class="plot-card">
+                    <img src="outputs/timeseries_INFY.NS.png" alt="INFY Time Series" />
+                    <div class="plot-info">
+                        <h4>Infosys - Time Series</h4>
+                        <p>Normalized stock price over time</p>
+                    </div>
+                </div>
+                <div class="plot-card">
+                    <img src="outputs/timeseries_RELIANCE.NS.png" alt="Reliance Time Series" />
+                    <div class="plot-info">
+                        <h4>Reliance - Time Series</h4>
+                        <p>Normalized stock price over time</p>
+                    </div>
+                </div>
+                <div class="plot-card">
+                    <img src="outputs/spectrogram_TCS.NS.png" alt="TCS Spectrogram" />
+                    <div class="plot-info">
+                        <h4>TCS - Spectrogram</h4>
+                        <p>STFT time-frequency representation</p>
+                    </div>
+                </div>
+                <div class="plot-card">
+                    <img src="outputs/spectrogram_INFY.NS.png" alt="INFY Spectrogram" />
+                    <div class="plot-info">
+                        <h4>Infosys - Spectrogram</h4>
+                        <p>STFT time-frequency representation</p>
+                    </div>
+                </div>
+                <div class="plot-card">
+                    <img src="outputs/spectrogram_RELIANCE.NS.png" alt="Reliance Spectrogram" />
+                    <div class="plot-info">
+                        <h4>Reliance - Spectrogram</h4>
+                        <p>STFT time-frequency representation</p>
+                    </div>
+                </div>
+                <div class="plot-card">
+                    <img src="outputs/cnn_predictions.png" alt="CNN Predictions" />
+                    <div class="plot-info">
+                        <h4>CNN Predictions vs Actual</h4>
+                        <p>Model output compared to real prices</p>
+                    </div>
+                </div>
+                <div class="plot-card">
+                    <img src="outputs/training_loss.png" alt="Training Loss" />
+                    <div class="plot-info">
+                        <h4>Training Loss Curve</h4>
+                        <p>MSE loss over 20 epochs</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <footer>
+        Pattern Recognition for Financial Time Series Forecasting &nbsp;|&nbsp; 2024
+    </footer>
+
+</body>
+
+</html>

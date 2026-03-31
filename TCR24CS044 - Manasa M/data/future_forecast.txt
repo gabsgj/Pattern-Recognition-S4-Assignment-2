@@ -1,0 +1,22 @@
+=== 5-Day Stock Price Forecast ===
+
+RELIANCE.NS
+  Latest Close  (2025-12-31) : Rs 1570.40
+  Predicted (+5 days)        : Rs 1377.09
+  Change                     : -12.31%
+
+INFY.NS
+  Latest Close  (2025-12-31) : Rs 1615.40
+  Predicted (+5 days)        : Rs 1581.75
+  Change                     : -2.08%
+
+WIPRO.NS
+  Latest Close  (2025-12-31) : Rs 256.65
+  Predicted (+5 days)        : Rs 254.20
+  Change                     : -0.96%
+
+TCS.NS
+  Latest Close  (2025-12-31) : Rs 3148.96
+  Predicted (+5 days)        : Rs 3037.59
+  Change                     : -3.54%
+

@@ -1,0 +1,9 @@
+numpy
+pandas
+matplotlib
+scikit-learn
+scipy
+yfinance
+tensorflow==2.13.0
+pydot
+graphviz

@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+yfinance
+scipy
+numpy
+beautifulsoup4
+requests
+tensorflow-cpu

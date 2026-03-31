@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>StockCNN — Pattern Recognition for Financial Time Series Forecasting</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:      #070d14;
+  --surf:    #0c1620;
+  --panel:   #101d2c;
+  --border:  #1a2f45;
+  --green:   #00ffa3;
+  --amber:   #ffb830;
+  --blue:    #38b6ff;
+  --red:     #ff4d6d;
+  --purple:  #b57bff;
+  --dim:     #3d5a73;
+  --muted:   #6e8fa8;
+  --text:    #b8d0e0;
+  --head:    #e8f4ff;
+  --mono:    'Space Mono', monospace;
+  --sans:    'Syne', sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13.5px;
+  line-height: 1.75;
+  overflow-x: hidden;
+}
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,255,163,.011) 3px, rgba(0,255,163,.011) 4px);
+  pointer-events: none;
+  z-index: 999;
+}
+
+/* NAV */
+nav {
+  position: sticky; top: 0; z-index: 90;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 52px; height: 54px;
+  background: rgba(7,13,20,.95);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-logo { font-family: var(--sans); font-weight: 800; font-size: 1rem; color: var(--green); text-decoration: none; letter-spacing: .04em; }
+.nav-logo em { font-style: normal; color: var(--amber); }
+.nav-links { display: flex; gap: 28px; list-style: none; }
+.nav-links a { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); text-decoration: none; transition: color .2s; }
+.nav-links a:hover { color: var(--green); }
+
+/* HERO */
+.hero { position: relative; padding: 110px 52px 72px; overflow: hidden; }
+.hero-grid {
+  position: absolute; inset: 0;
+  background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 52px 52px; opacity: .28;
+  mask-image: radial-gradient(ellipse 80% 55% at 50% 0%, black 20%, transparent 100%);
+}
+.glow { position: absolute; top: -100px; left: 50%; transform: translateX(-50%); width: 640px; height: 360px; background: radial-gradient(ellipse, rgba(0,255,163,.09) 0%, transparent 70%); pointer-events: none; }
+.badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--green); border: 1px solid rgba(0,255,163,.28); padding: 5px 14px; margin-bottom: 24px;
+  animation: fadeUp .5s ease both;
+}
+.badge::before { content: '●'; font-size: 7px; animation: blink 2s infinite; }
+@keyframes blink { 0%,100%{opacity:1}50%{opacity:.2} }
+h1 { font-family: var(--sans); font-weight: 800; font-size: clamp(2.2rem, 4.5vw, 3.8rem); line-height: 1.06; color: var(--head); max-width: 800px; animation: fadeUp .6s .08s ease both; }
+h1 em { font-style: normal; color: var(--green); }
+.hero-sub { margin-top: 18px; max-width: 600px; color: var(--muted); font-size: 13px; line-height: 1.85; animation: fadeUp .6s .16s ease both; }
+.hero-signal { margin-top: 28px; display: inline-block; padding: 14px 22px; background: var(--surf); border: 1px solid var(--border); border-left: 3px solid var(--purple); font-size: 13px; color: var(--purple); letter-spacing: .04em; animation: fadeUp .6s .24s ease both; }
+.hero-signal strong { color: var(--head); }
+.tags { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 28px; animation: fadeUp .6s .3s ease both; }
+.tag { font-size: 10px; letter-spacing: .08em; padding: 5px 12px; border: 1px solid var(--border); color: var(--dim); background: var(--surf); }
+.tag.g { border-color: rgba(0,255,163,.3); color: var(--green); }
+.tag.a { border-color: rgba(255,184,48,.3); color: var(--amber); }
+.tag.b { border-color: rgba(56,182,255,.3); color: var(--blue); }
+.tag.p { border-color: rgba(181,123,255,.3); color: var(--purple); }
+
+/* TICKER */
+.ticker-wrap { overflow: hidden; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--surf); padding: 9px 0; }
+.ticker { display: flex; width: max-content; animation: scroll 30s linear infinite; }
+.ti { white-space: nowrap; padding: 0 36px; font-size: 11px; color: var(--dim); border-right: 1px solid var(--border); }
+.ti span { color: var(--green); margin-left: 6px; }
+.ti .dn { color: var(--red); }
+@keyframes scroll { from{transform:translateX(0)}to{transform:translateX(-50%)} }
+
+/* SECTIONS */
+section { padding: 76px 52px; }
+.slabel { font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: var(--green); margin-bottom: 10px; display: flex; align-items: center; gap: 12px; }
+.slabel::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+h2 { font-family: var(--sans); font-weight: 800; font-size: clamp(1.5rem, 2.8vw, 2.2rem); color: var(--head); margin-bottom: 12px; }
+.sdesc { color: var(--muted); max-width: 620px; font-size: 13px; margin-bottom: 44px; }
+.alt { background: var(--surf); }
+
+/* PIPELINE */
+.pipeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); }
+.pipe { background: var(--panel); padding: 30px 24px; transition: background .2s; }
+.pipe:hover { background: var(--surf); }
+.pnum { font-size: 10px; color: var(--dim); letter-spacing: .1em; margin-bottom: 14px; }
+.picon { font-size: 26px; margin-bottom: 12px; }
+.ptitle { font-family: var(--sans); font-weight: 700; font-size: .95rem; color: var(--head); margin-bottom: 7px; }
+.pdesc { font-size: 11.5px; color: var(--dim); line-height: 1.75; }
+
+/* SIGNAL DEF */
+.signal-def { background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--purple); padding: 32px 36px; margin-bottom: 28px; }
+.signal-def h3 { font-family: var(--sans); font-weight: 700; color: var(--purple); font-size: 1rem; margin-bottom: 14px; }
+.signal-vec { font-size: 15px; color: var(--head); letter-spacing: .06em; margin-bottom: 18px; padding: 14px 20px; background: var(--bg); border: 1px solid var(--border); }
+.signal-legend { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 16px; }
+.sl-item { background: var(--bg); border: 1px solid var(--border); padding: 12px; text-align: center; }
+.sl-var { font-size: 14px; color: var(--green); margin-bottom: 4px; }
+.sl-name { font-size: 10px; color: var(--dim); letter-spacing: .06em; }
+
+/* STOCKS */
+.stocks-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin-bottom: 32px; }
+.scard { background: var(--panel); border: 1px solid var(--border); padding: 24px; position: relative; overflow: hidden; transition: border-color .2s; }
+.scard:hover { border-color: var(--green); }
+.scard::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--green), transparent); }
+.scard-name { font-family: var(--sans); font-weight: 700; font-size: 1.05rem; color: var(--head); }
+.scard-sub { font-size: 10px; color: var(--dim); letter-spacing: .08em; margin-bottom: 14px; }
+.bar-wrap { height: 3px; background: var(--border); margin: 6px 0 4px; }
+.bar { height: 100%; animation: grow 1.2s ease both; }
+@keyframes grow { from{width:0} }
+.scard-note { font-size: 10px; color: var(--dim); }
+
+
+.tcard { background: var(--panel); border: 1px solid var(--border); padding: 26px; }
+.tcard-title { font-family: var(--sans); font-weight: 700; font-size: .9rem; color: var(--amber); margin-bottom: 10px; }
+.tcard-desc { font-size: 12px; color: var(--muted); line-height: 1.8; }
+.formula { margin-top: 14px; padding: 13px 16px; background: var(--bg); border-left: 3px solid var(--amber); font-size: 12px; color: var(--green); letter-spacing: .03em; line-height: 1.9; }
+
+
+/* STFT FLOW */
+.stft-flow { display: flex; align-items: stretch; gap: 0; background: var(--border); border: 1px solid var(--border); margin-bottom: 28px; }
+.stft-box { flex: 1; background: var(--panel); padding: 24px 18px; text-align: center; position: relative; }
+.stft-box + .stft-box { border-left: 1px solid var(--border); }
+.stft-icon { font-size: 22px; margin-bottom: 8px; }
+.stft-title { font-family: var(--sans); font-weight: 700; font-size: .82rem; color: var(--head); margin-bottom: 5px; }
+.stft-sub { font-size: 10.5px; color: var(--dim); line-height: 1.6; }
+
+/* STEPS */
+.steps { display: flex; flex-direction: column; gap: 14px; margin-top: 8px; }
+.step { background: var(--panel); border: 1px solid var(--border); padding: 24px 28px; display: flex; gap: 22px; align-items: flex-start; }
+.step-num { min-width: 36px; height: 36px; background: var(--bg); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--amber); flex-shrink: 0; }
+.step-body { flex: 1; }
+.step-title { font-family: var(--sans); font-weight: 700; color: var(--head); font-size: .9rem; margin-bottom: 6px; }
+.step-desc { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+
+/* WINDOW PARAMS */
+.window-params { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 24px; }
+.wp { background: var(--panel); border: 1px solid var(--border); padding: 20px; text-align: center; }
+.wp-sym { font-size: 1.6rem; color: var(--head); font-family: var(--sans); font-weight: 800; margin-bottom: 6px; }
+.wp-name { font-size: 11px; color: var(--green); margin-bottom: 4px; letter-spacing: .06em; }
+.wp-desc { font-size: 10.5px; color: var(--dim); }
+.tradeoff { margin-top: 20px; background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--blue); padding: 18px 22px; }
+.tradeoff h4 { font-size: 12px; color: var(--blue); margin-bottom: 10px; letter-spacing: .08em; }
+.to-row { display: flex; gap: 24px; }
+.to-item { flex: 1; font-size: 11.5px; color: var(--muted); }
+.to-item strong { color: var(--head); display: block; margin-bottom: 3px; }
+
+/* CNN */
+.arch-wrap { background: var(--panel); border: 1px solid var(--border); padding: 36px; }
+.arch-layers { display: flex; align-items: center; overflow-x: auto; padding-bottom: 6px; }
+.alayer { display: flex; flex-direction: column; align-items: center; min-width: 106px; padding: 18px 8px; }
+.abox { display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid; padding: 13px 8px; width: 86px; text-align: center; font-size: 10.5px; letter-spacing: .05em; transition: transform .2s; cursor: default; }
+.abox:hover { transform: translateY(-5px); }
+.abox.inp { border-color: var(--blue); color: var(--blue); }
+.abox.conv { border-color: var(--green); color: var(--green); }
+.abox.flat { border-color: var(--amber); color: var(--amber); }
+.abox.dense { border-color: var(--amber); color: var(--amber); }
+.abox.out { border-color: var(--red); color: var(--red); }
+.adetail { font-size: 9.5px; margin-top: 4px; opacity: .7; }
+.alabel { margin-top: 9px; font-size: 9.5px; color: var(--dim); letter-spacing: .07em; }
+.aarrow { color: var(--border); font-size: 18px; align-self: center; margin: 0 -4px; flex-shrink: 0; }
+.arch-stats { margin-top: 28px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.astat { padding: 14px; background: var(--bg); border: 1px solid var(--border); text-align: center; }
+.astat-val { font-family: var(--sans); font-weight: 700; font-size: 1.3rem; color: var(--head); }
+.astat-key { font-size: 10px; color: var(--dim); margin-top: 3px; }
+
+/* OUTPUTS */
+.outputs-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.ocard { background: var(--panel); border: 1px solid var(--border); overflow: hidden; transition: border-color .2s; }
+.ocard:hover { border-color: var(--muted); }
+.ocard-head { padding: 18px 22px 14px; border-bottom: 1px solid var(--border); }
+.ocard-title { font-family: var(--sans); font-weight: 700; color: var(--blue); font-size: .88rem; margin-bottom: 4px; }
+.ocard-file { font-size: 10px; color: var(--green); letter-spacing: .04em; }
+.ocard-desc { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+.ocard-vis { padding: 18px 22px; }
+.mock { height: 90px; width: 100%; }
+
+/* CODE */
+.code-wrap { background: var(--bg); border: 1px solid var(--border); border-left: 3px solid var(--green); padding: 22px 26px; font-size: 12px; line-height: 1.95; overflow-x: auto; white-space: pre; }
+.cm { color: var(--dim); }
+.kw { color: var(--amber); }
+.fn { color: var(--blue); }
+.st { color: #e88; }
+.nm { color: var(--green); }
+
+/* TECH */
+.tech-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px,1fr)); gap: 10px; }
+.tech { background: var(--panel); border: 1px solid var(--border); padding: 18px 16px; display: flex; align-items: center; gap: 12px; transition: border-color .2s, background .2s; }
+.tech:hover { border-color: var(--dim); background: var(--surf); }
+.ticon { font-size: 20px; flex-shrink: 0; }
+.tname { font-size: 12px; color: var(--text); font-weight: 700; }
+.trole { font-size: 10px; color: var(--dim); margin-top: 2px; }
+
+/* FOOTER */
+footer { border-top: 1px solid var(--border); padding: 36px 52px; display: flex; justify-content: space-between; align-items: center; }
+.flogo { font-family: var(--sans); font-weight: 800; color: var(--green); }
+.flogo em { font-style: normal; color: var(--amber); }
+.fnote { font-size: 11px; color: var(--dim); }
+
+/* ANIM */
+@keyframes fadeUp { from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none} }
+.reveal { opacity:0; transform:translateY(22px); transition: opacity .6s ease, transform .6s ease; }
+.reveal.vis { opacity:1; transform:none; }
+
+@media(max-width:768px){
+  nav { padding:0 18px; }
+  .nav-links { display:none; }
+  section { padding:56px 18px; }
+  .hero { padding:72px 18px 56px; }
+  .pipeline,.theory-grid,.stocks-grid,.outputs-grid,.signal-legend,.arch-stats,.window-params { grid-template-columns:1fr; }
+  .stft-flow,.to-row { flex-direction:column; }
+  footer { flex-direction:column; gap:10px; text-align:center; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">Stock<em>CNN</em></a>
+  <ul class="nav-links">
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#data">Data</a></li>
+
+    <li><a href="#model">CNN</a></li>
+    <li><a href="#outputs">Outputs</a></li>
+    <li><a href="#stack">Stack</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="glow"></div>
+  <div class="badge">Pattern Recognition · Financial Time Series · Assignment 2</div>
+  <h1>Forecasting Stock Prices with <em>Signal Processing</em> &amp; CNN</h1>
+  <p class="hero-sub">Financial time series are treated as multivariate signals, transformed into time–frequency spectrograms via STFT, and fed into a Convolutional Neural Network for regression-based price prediction.</p>
+
+  <div class="tags">
+    <span class="tag g">NSE Equities</span>
+    <span class="tag g">2020–2024</span>
+    <span class="tag a">FFT &amp; STFT</span>
+    <span class="tag a">Spectrogram</span>
+    <span class="tag b">Conv2D</span>
+    <span class="tag b">Keras / TF</span>
+    <span class="tag p">MinMaxScaler</span>
+    <span class="tag p">yfinance</span>
+  </div>
+</section>
+
+
+
+<!-- OVERVIEW -->
+<section id="overview">
+  <div class="slabel">Overview</div>
+  <h2>Project Pipeline</h2>
+  <p class="sdesc">Four sequential stages — from raw NSE data to trained CNN predictions — following the assignment methodology.</p>
+  <div class="pipeline reveal">
+    <div class="pipe">
+      <div class="pnum">01 ——</div>
+      <div class="picon">📥</div>
+      <div class="ptitle">Data Preparation</div>
+      <div class="pdesc">Download 4 years of close prices for RELIANCE, TCS &amp; INFY. Forward-fill gaps. Normalize with MinMaxScaler to [0, 1].</div>
+    </div>
+    <div class="pipe">
+      <div class="pnum">02 ——</div>
+      <div class="picon">〰️</div>
+      <div class="ptitle">Signal Processing</div>
+      <div class="pdesc">Apply FFT to RELIANCE for frequency spectrum. Compute STFT spectrogram for time–frequency representation.</div>
+    </div>
+    <div class="pipe">
+      <div class="pnum">03 ——</div>
+      <div class="picon">🧠</div>
+      <div class="ptitle">CNN Training</div>
+      <div class="pdesc">Sliding windows (L=10) reshaped to (10,1,1) tensors. Train Conv2D → Flatten → Dense → Output with Adam / MSE.</div>
+    </div>
+    <div class="pipe">
+      <div class="pnum">04 ——</div>
+      <div class="picon">📊</div>
+      <div class="ptitle">Evaluation &amp; Plots</div>
+      <div class="pdesc">Actual vs Predicted for 100 samples. Time series, frequency spectrum &amp; spectrogram saved to outputs/.</div>
+    </div>
+  </div>
+</section>
+
+<!-- DATA -->
+<section id="data" class="alt">
+
+  <div class="stocks-grid reveal">
+    <div class="scard">
+      <div class="scard-name">RELIANCE.NS</div>
+      <div class="scard-sub">ENERGY &amp; RETAIL · PRIMARY FFT SIGNAL</div>
+      <div class="bar-wrap"><div class="bar" style="width:90%;background:var(--green)"></div></div>
+      <div class="scard-note">Jan 2020 → Jan 2024 · Source of spectrogram</div>
+    </div>
+    <div class="scard">
+      <div class="scard-name">TCS.NS</div>
+      <div class="scard-sub">INFORMATION TECHNOLOGY</div>
+      <div class="bar-wrap"><div class="bar" style="width:75%;background:var(--blue)"></div></div>
+      <div class="scard-note">Jan 2020 → Jan 2024</div>
+    </div>
+    <div class="scard">
+      <div class="scard-name">INFY.NS</div>
+      <div class="scard-sub">INFORMATION TECHNOLOGY</div>
+      <div class="bar-wrap"><div class="bar" style="width:68%;background:var(--amber)"></div></div>
+      <div class="scard-note">Jan 2020 → Jan 2024</div>
+    </div>
+  </div>
+
+
+
+
+</section>
+
+</section>
+
+
+
+<!-- CNN MODEL -->
+<section id="model">
+  <div class="slabel"></div>
+  <h2>CNN Architecture</h2>
+  <p class="sdesc">Sliding windows of length 10 reshaped to (10, 1, 1) tensors — treated as single-channel pseudo-images for Conv2D feature extraction.</p>
+  <div class="arch-wrap reveal">
+    <div class="arch-layers">
+      <div class="alayer"><div class="abox inp">INPUT<div class="adetail">(10, 1, 1)</div></div><div class="alabel">Window</div></div>
+      <div class="aarrow">→</div>
+      <div class="alayer"><div class="abox conv">CONV2D<div class="adetail">16 filters<br>(3,1) kernel</div></div><div class="alabel">ReLU</div></div>
+      <div class="aarrow">→</div>
+      <div class="alayer"><div class="abox flat">FLATTEN<div class="adetail">→ 1-D vector</div></div><div class="alabel">Unroll</div></div>
+      <div class="aarrow">→</div>
+      <div class="alayer"><div class="abox dense">DENSE<div class="adetail">10 units</div></div><div class="alabel">ReLU</div></div>
+      <div class="aarrow">→</div>
+      <div class="alayer"><div class="abox out">OUTPUT<div class="adetail">1 unit</div></div><div class="alabel">Linear</div></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- OUTPUTS -->
+<section id="outputs" class="alt">
+  <div class="slabel"></div>
+  <h2>Visualizations &amp; Saved Plots</h2>
+  <p class="sdesc">Four plots generated — three saved to <code style="color:var(--green)">outputs/</code>, one displayed inline.</p>
+  <div class="outputs-grid reveal">
+
+    <div class="ocard">
+      <div class="ocard-head">
+        <div class="ocard-title">📈 Time Series Plot</div>
+        <div class="ocard-file">outputs/time_series.png</div>
+        <div class="ocard-desc">Overlaid raw close prices for all 3 stocks across 2020–2024 before normalization.</div>
+      </div>
+      <div class="ocard-vis">
+        <svg class="mock" viewBox="0 0 300 90" preserveAspectRatio="none">
+          <polyline points="0,65 30,55 60,42 90,60 120,36 150,22 180,28 210,18 240,25 270,16 300,20" fill="none" stroke="#00ffa3" stroke-width="2"/>
+          <polyline points="0,75 30,70 60,64 90,72 120,58 150,50 180,54 210,46 240,52 270,42 300,44" fill="none" stroke="#38b6ff" stroke-width="1.8"/>
+          <polyline points="0,78 30,75 60,70 90,76 120,65 150,58 180,62 210,56 240,62 270,52 300,54" fill="none" stroke="#ffb830" stroke-width="1.8"/>
+          <text x="6" y="87" font-size="7" fill="#3d5a73" font-family="monospace">2020</text>
+          <text x="255" y="87" font-size="7" fill="#3d5a73" font-family="monospace">2024</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="ocard">
+      <div class="ocard-head">
+        <div class="ocard-title">〰️ Frequency Spectrum (FFT)</div>
+        <div class="ocard-file">outputs/frequency_spectrum.png</div>
+        <div class="ocard-desc">Magnitude vs frequency plot — all freqs including negative, using np.fft.fftfreq.</div>
+      </div>
+      <div class="ocard-vis">
+        <svg class="mock" viewBox="0 0 300 90" preserveAspectRatio="none">
+          <line x1="0" y1="80" x2="300" y2="80" stroke="#1a2f45" stroke-width="1"/>
+          <line x1="150" y1="0" x2="150" y2="80" stroke="#1a2f45" stroke-width="1" stroke-dasharray="3 3"/>
+          <rect x="144" y="12" width="6" height="68" fill="#00ffa3" opacity=".9"/>
+          <rect x="136" y="45" width="6" height="35" fill="#00ffa3" opacity=".6"/>
+          <rect x="156" y="45" width="6" height="35" fill="#00ffa3" opacity=".6"/>
+          <rect x="128" y="62" width="6" height="18" fill="#00ffa3" opacity=".4"/>
+          <rect x="164" y="62" width="6" height="18" fill="#00ffa3" opacity=".4"/>
+          <text x="6"   y="89" font-size="7" fill="#3d5a73" font-family="monospace">−freq</text>
+          <text x="256" y="89" font-size="7" fill="#3d5a73" font-family="monospace">+freq</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="ocard">
+      <div class="ocard-head">
+        <div class="ocard-title">🔥 Spectrogram S(t, f)</div>
+        <div class="ocard-file">outputs/spectrogram.png</div>
+        <div class="ocard-desc">Time–frequency energy heatmap via scipy.signal.spectrogram. nperseg = min(64, N).</div>
+      </div>
+      <div class="ocard-vis">
+        <svg class="mock" viewBox="0 0 300 90" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="hg" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#0c1620"/>
+              <stop offset="30%" stop-color="#00ffa3" stop-opacity=".2"/>
+              <stop offset="60%" stop-color="#ffb830" stop-opacity=".5"/>
+              <stop offset="100%" stop-color="#ff4d6d" stop-opacity=".65"/>
+            </linearGradient>
+          </defs>
+          <rect width="300" height="90" fill="url(#hg)"/>
+          <rect x="55"  y="18" width="38" height="22" fill="#ffb830" opacity=".35" rx="2"/>
+          <rect x="155" y="8"  width="48" height="32" fill="#ff4d6d" opacity=".35" rx="2"/>
+          <rect x="220" y="38" width="28" height="22" fill="#ffb830" opacity=".3"  rx="2"/>
+          <text x="6"  y="87" font-size="7" fill="#3d5a73" font-family="monospace">time →</text>
+          <text x="6"  y="12" font-size="7" fill="#3d5a73" font-family="monospace">freq ↑</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="ocard">
+      <div class="ocard-head">
+        <div class="ocard-title">📉 Actual vs Predicted</div>
+        <div class="ocard-file">plt.show() — inline display</div>
+        <div class="ocard-desc">First 100 samples of actual RELIANCE prices (green) vs CNN predictions (red dashed) after 3 training epochs.</div>
+      </div>
+      <div class="ocard-vis">
+        <svg class="mock" viewBox="0 0 300 90" preserveAspectRatio="none">
+          <polyline points="0,45 18,40 36,50 54,32 72,42 90,27 108,34 126,30 144,24 162,32 180,26 198,20 216,28 234,22 252,18 270,20 288,17" fill="none" stroke="#00ffa3" stroke-width="2"/>
+          <polyline points="0,47 18,43 36,51 54,35 72,44 90,30 108,37 126,33 144,28 162,35 180,30 198,24 216,31 234,26 252,22 270,23 288,21" fill="none" stroke="#ff4d6d" stroke-width="1.5" stroke-dasharray="5 3"/>
+          <text x="6"  y="87" font-size="7" fill="#00ffa3" font-family="monospace">— actual</text>
+          <text x="66" y="87" font-size="7" fill="#ff4d6d" font-family="monospace">- - predicted</text>
+        </svg>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- TECH STACK -->
+<section id="stack">
+  <div class="slabel">Technologies</div>
+  <h2>Tech Stack</h2>
+  <p class="sdesc">All libraries used, mapped to their specific role in the project.</p>
+  <div class="tech-grid reveal">
+    <div class="tech"><div class="ticon">🐍</div><div><div class="tname">Python 3</div><div class="trole">Runtime</div></div></div>
+    <div class="tech"><div class="ticon">📈</div><div><div class="tname">yfinance</div><div class="trole">NSE market data</div></div></div>
+    <div class="tech"><div class="ticon">🐼</div><div><div class="tname">pandas</div><div class="trole">DataFrames &amp; ffill</div></div></div>
+    <div class="tech"><div class="ticon">🔢</div><div><div class="tname">NumPy</div><div class="trole">FFT &amp; arrays</div></div></div>
+    <div class="tech"><div class="ticon">📡</div><div><div class="tname">SciPy</div><div class="trole">Spectrogram STFT</div></div></div>
+    <div class="tech"><div class="ticon">🎨</div><div><div class="tname">Matplotlib</div><div class="trole">All 4 plots</div></div></div>
+    <div class="tech"><div class="ticon">⚖️</div><div><div class="tname">scikit-learn</div><div class="trole">MinMaxScaler / MSE</div></div></div>
+    <div class="tech"><div class="ticon">🧠</div><div><div class="tname">Keras</div><div class="trole">CNN model API</div></div></div>
+    <div class="tech"><div class="ticon">🔥</div><div><div class="tname">TensorFlow</div><div class="trole">Backend</div></div></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="flogo">Stock<em>CNN</em></div>
+  <div class="fnote">Pattern Recognition for Financial Time Series · Assignment 2 · NSE India · 2020–2024</div>
+</footer>
+
+<script>
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('vis'); io.unobserve(e.target); } });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
